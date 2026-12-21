@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pivot Digital — Projets, Applications & Outils Web</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-hover: #1a2642;
+      --border: #243354;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      cursor: pointer;
+    }
+
+    .brand span { color: var(--accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary { background: var(--accent); color: #0b1120; }
+    .btn-primary:hover { background: #7dd3fc; }
+
+    .btn-outline {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 44px 0 28px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.85rem, 5vw, 2.9rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto 24px;
+      font-size: 1rem;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .chip {
+      white-space: nowrap;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+    }
+
+    /* Grid & Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      padding-bottom: 48px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .card-cover {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      background: linear-gradient(135deg, #16223d, #0f172a);
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+    }
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .tag {
+      color: var(--accent);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .status {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .status-en-ligne { background: rgba(34, 197, 94, 0.15); color: #86efac; }
+    .status-bientot { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
+    .status-prive { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+
+    .card h3 { font-size: 1.12rem; font-weight: 700; }
+    .card p { color: var(--muted); font-size: 0.9rem; flex: 1; }
+    .card-actions { margin-top: 6px; display: flex; gap: 8px; }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* Admin Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin: 24px 0;
+    }
+
+    .form-grid { display: grid; gap: 12px; margin-top: 14px; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    textarea { min-height: 85px; resize: vertical; }
+
+    .hidden { display: none !important; }
+
+    .toast {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--accent);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="brand" id="logoBtn">Pivot<span>Digital</span></div>
+      <div style="display:flex; gap:8px;">
+        <button id="toggleAdminBtn" class="btn btn-outline">Espace Admin</button>
+        <button id="logoutBtn" class="btn btn-outline hidden">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VUE PUBLIQUE -->
+    <div id="publicView">
+      <section class="hero">
+        <span class="hero-badge">Portail officiel de créations numériques</span>
+        <h1>Applications, outils pédagogiques & solutions web</h1>
+        <p>
+          Bienvenue sur <strong>Pivot Digital</strong>. Retrouvez ici l’ensemble de mes réalisations :
+          applications de gestion, plateformes éducatives, outils EPS et projets web conçus pour le terrain.
+        </p>
+        <a href="#projets" class="btn btn-primary">Explorer mes réalisations</a>
+      </section>
+
+      <section id="projets">
+        <div class="controls">
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Rechercher un projet, une application ou un outil..."
+          />
+          <div class="filters" id="filterBar">
+            <button class="chip active" data-cat="Tous">Tous</button>
+            <button class="chip" data-cat="Web App">Web App</button>
+            <button class="chip" data-cat="Outils EPS">Outils EPS</button>
+            <button class="chip" data-cat="Éducation">Éducation</button>
+            <button class="chip" data-cat="Documents / PDF">Documents / PDF</button>
+          </div>
+        </div>
+
+        <div class="grid" id="projectsGrid"></div>
+      </section>
+    </div>
+
+    <!-- VUE ADMIN -->
+    <div id="adminView" class="hidden">
+      <div class="panel">
+        <h2 id="formTitle">Ajouter un nouveau projet</h2>
+        <p style="color:var(--muted); font-size:0.85rem; margin-top:4px;">
+          Mode actif : <strong id="storageModeLabel">Local (prêt pour Firebase)</strong>
+        </p>
+        <form id="projectForm" class="form-grid">
+          <input type="hidden" id="projectId" />
+          <div>
+            <label for="title">Titre du projet *</label>
+            <input type="text" id="title" required placeholder="Ex: Gestion Absences Lycée" />
+          </div>
+          <div>
+            <label for="category">Catégorie *</label>
+            <select id="category">
+              <option value="Web App">Web App</option>
+              <option value="Outils EPS">Outils EPS</option>
+              <option value="Éducation">Éducation</option>
+              <option value="Documents / PDF">Documents / PDF</option>
+            </select>
+          </div>
+          <div>
+            <label for="status">Statut *</label>
+            <select id="status">
+              <option value="En ligne">En ligne</option>
+              <option value="Bientôt">Bientôt</option>
+              <option value="Privé">Privé</option>
+            </select>
+          </div>
+          <div>
+            <label for="url">Lien du site / outil (URL)</label>
+            <input type="url" id="url" placeholder="https://..." />
+          </div>
+          <div>
+            <label for="imageUrl">Lien de l'image de couverture (optionnel)</label>
+            <input type="url" id="imageUrl" placeholder="https://.../apercu.jpg" />
+          </div>
+          <div>
+            <label for="description">Description *</label>
+            <textarea id="description" required placeholder="Explique en 2 lignes ce que fait cet outil..."></textarea>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="submit" class="btn btn-primary" id="saveBtn">Publier</button>
+            <button type="button" class="btn btn-outline hidden" id="cancelEditBtn">Annuler</button>
+          </div>
+          <div id="adminMsg" class="toast"></div>
+        </form>
+      </div>
+
+      <h2 style="margin:24px 0 12px;">Mes projets publiés</h2>
+      <div class="grid" id="adminList"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      © <span id="year"></span> Pivot Digital — Conçu par Jules Gnoumou
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "pivot_digital_projets";
+
+    // Projets de démonstration initiaux (modifiables/supprimables dans Espace Admin)
+    const defaultProjects = [
+      {
+        id: "demo-1",
+        title: "Gestion Absences Lycée",
+        category: "Éducation",
+        status: "En ligne",
+        url: "",
+        imageUrl: "",
+        description: "Application temps réel pour gérer les classes (6ème, 4ème...), les emplois du temps et les seuils d'absences."
+      },
+      {
+        id: "demo-2",
+        title: "Bibliothèque Pédagogique EPS",
+        category: "Outils EPS",
+        status: "Bientôt",
+        url: "",
+        imageUrl: "",
+        description: "Plateforme de distribution sécurisée de fiches et supports didactiques EPS au format PDF."
+      },
+      {
+        id: "demo-3",
+        title: "Tontine Bobo",
+        category: "Web App",
+        status: "En ligne",
+        url: "",
+        imageUrl: "",
+        description: "Outil web léger de suivi des cotisations et tours de tontine pensé pour mobile."
+      }
+    ];
+
+    let allProjects = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultProjects;
+    let activeCategory = "Tous";
+    let inAdmin = false;
+
+    const publicView = document.getElementById("publicView");
+    const adminView = document.getElementById("adminView");
+    const toggleAdminBtn = document.getElementById("toggleAdminBtn");
+    const logoBtn = document.getElementById("logoBtn");
+    const grid = document.getElementById("projectsGrid");
+    const adminList = document.getElementById("adminList");
+    const searchInput = document.getElementById("searchInput");
+    const filterBar = document.getElementById("filterBar");
+    const projectForm = document.getElementById("projectForm");
+    const formTitle = document.getElementById("formTitle");
+    const saveBtn = document.getElementById("saveBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const adminMsg = document.getElementById("adminMsg");
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(allProjects));
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function statusClass(status) {
+      if (status === "En ligne") return "status-en-ligne";
+      if (status === "Bientôt") return "status-bientot";
+      return "status-prive";
+    }
+
+    function renderPublic() {
+      const term = searchInput.value.trim().toLowerCase();
+      const filtered = allProjects.filter((p) => {
+        const matchCat = activeCategory === "Tous" || p.category === activeCategory;
+        const matchSearch =
+          !term ||
+          (p.title || "").toLowerCase().includes(term) ||
+          (p.description || "").toLowerCase().includes(term) ||
+          (p.category || "").toLowerCase().includes(term);
+        return matchCat && matchSearch;
+      });
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state">Aucun projet ne correspond à votre recherche pour le moment.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((p) => {
+          const cover = p.imageUrl
+            ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" class="card-cover" loading="lazy" />`
+            : `<div class="card-cover"></div>`;
+
+          const actionBtn =
+            p.url && p.status !== "Privé"
+              ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%;">Ouvrir le projet</a>`
+              : `<span class="btn btn-outline" style="width:100%; opacity:0.7; cursor:default;">${escapeHtml(p.status || "Bientôt")}</span>`;
+
+          return `
+            <article class="card">
+              ${cover}
+              <div class="card-body">
+                <div class="card-meta">
+                  <span class="tag">${escapeHtml(p.category || "Projet")}</span>
+                  <span class="status ${statusClass(p.status)}">${escapeHtml(p.status || "En ligne")}</span>
+                </div>
+                <h3>${escapeHtml(p.title)}</h3>
+                <p>${escapeHtml(p.description)}</p>
+                <div class="card-actions">${actionBtn}</div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderAdmin() {
+      if (allProjects.length === 0) {
+        adminList.innerHTML = `<div class="empty-state">Aucun projet publié pour le moment.</div>`;
+        return;
+      }
+
+      adminList.innerHTML = allProjects
+        .map(
+          (p) => `
+        <article class="card">
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="tag">${escapeHtml(p.category)}</span>
+              <span class="status ${statusClass(p.status)}">${escapeHtml(p.status)}</span>
+            </div>
+            <h3>${escapeHtml(p.title)}</h3>
+            <p>${escapeHtml(p.description)}</p>
+            <div class="card-actions">
+              <button class="btn btn-outline edit-btn" data-id="${escapeHtml(p.id)}" style="flex:1;">Modifier</button>
+              <button class="btn btn-danger del-btn" data-id="${escapeHtml(p.id)}">Supprimer</button>
+            </div>
+          </div>
+        </article>
+      `
+        )
+        .join("");
+
+      adminList.querySelectorAll(".edit-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = allProjects.find((x) => x.id === btn.dataset.id);
+          if (!item) return;
+          document.getElementById("projectId").value = item.id;
+          document.getElementById("title").value = item.title || "";
+          document.getElementById("category").value = item.category || "Web App";
+          document.getElementById("status").value = item.status || "En ligne";
+          document.getElementById("url").value = item.url || "";
+          document.getElementById("imageUrl").value = item.imageUrl || "";
+          document.getElementById("description").value = item.description || "";
+          formTitle.textContent = "Modifier le projet";
+          saveBtn.textContent = "Enregistrer";
+          cancelEditBtn.classList.remove("hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      adminList.querySelectorAll(".del-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (confirm("Supprimer définitivement ce projet ?")) {
+            allProjects = allProjects.filter((x) => x.id !== btn.dataset.id);
+            saveLocal();
+            renderAdmin();
+            renderPublic();
+          }
+        });
+      });
+    }
+
+    function resetForm() {
+      projectForm.reset();
+      document.getElementById("projectId").value = "";
+      formTitle.textContent = "Ajouter un nouveau projet";
+      saveBtn.textContent = "Publier";
+      cancelEditBtn.classList.add("hidden");
+    }
+
+    function setView(admin) {
+      inAdmin = admin;
+      publicView.classList.toggle("hidden", admin);
+      adminView.classList.toggle("hidden", !admin);
+      toggleAdminBtn.textContent = admin ? "Voir le site" : "Espace Admin";
+      if (admin) renderAdmin();
+      else renderPublic();
+    }
+
+    toggleAdminBtn.addEventListener("click", () => setView(!inAdmin));
+    logoBtn.addEventListener("click", () => setView(false));
+    cancelEditBtn.addEventListener("click", resetForm);
+
+    filterBar.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      filterBar.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      activeCategory = btn.dataset.cat;
+      renderPublic();
+    });
+
+    searchInput.addEventListener("input", renderPublic);
+
+    projectForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("projectId").value;
+      const payload = {
+        id: id || "proj-" + Date.now(),
+        title: document.getElementById("title").value.trim(),
+        category: document.getElementById("category").value,
+        status: document.getElementById("status").value,
+        url: document.getElementById("url").value.trim(),
+        imageUrl: document.getElementById("imageUrl").value.trim(),
+        description: document.getElementById("description").value.trim()
+      };
+
+      if (id) {
+        allProjects = allProjects.map((p) => (p.id === id ? payload : p));
+        adminMsg.textContent = "Projet mis à jour avec succès.";
+      } else {
+        allProjects.unshift(payload);
+        adminMsg.textContent = "Projet publié avec succès sur Pivot Digital.";
+      }
+
+      saveLocal();
+      resetForm();
+      renderAdmin();
+      renderPublic();
+    });
+
+    renderPublic();
+  </script>
+</body>
+</html>

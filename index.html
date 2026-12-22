@@ -93,12 +93,12 @@
       border-color: rgba(239, 68, 68, 0.4);
       color: #fca5a5;
     }
+
     /* Hero */
     .hero {
       padding: 44px 0 28px;
       text-align: center;
     }
-
     .hero-badge {
       display: inline-block;
       padding: 5px 12px;
@@ -407,7 +407,12 @@
           </div>
           <div>
             <label for="docUrl">Document / PDF (chemin GitHub ex: docs/cours.pdf ou URL)</label>
-            <input type="text" id="docUrl" placeholder="docs/fiche-eps.pdf ou https://..." />
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="docUrl" placeholder="docs/fiche-eps.pdf ou https://..." style="flex:1; min-width:200px;" />
+              <label for="docFileInput" class="btn btn-outline" style="margin:0; cursor:pointer;">Choisir PDF / Doc</label>
+              <input type="file" id="docFileInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt" class="hidden" />
+            </div>
+            <div id="docFileStatus" class="toast" style="margin-top:6px;"></div>
           </div>
           <div>
             <label for="imageUrl">Lien de l'image de couverture (optionnel)</label>
@@ -438,6 +443,7 @@
 
   <script>
     const STORAGE_KEY = "pivot_digital_projets";
+    const PDF_STORE_KEY = "pivot_digital_pdf_blobs";
 
     const defaultProjects = [
       {
@@ -489,12 +495,35 @@
     const saveBtn = document.getElementById("saveBtn");
     const cancelEditBtn = document.getElementById("cancelEditBtn");
     const adminMsg = document.getElementById("adminMsg");
+    const docFileInput = document.getElementById("docFileInput");
+    const docUrlInput = document.getElementById("docUrl");
+    const docFileStatus = document.getElementById("docFileStatus");
 
     document.getElementById("year").textContent = new Date().getFullYear();
-
     function saveLocal() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(allProjects));
     }
+
+    function loadPdfStore() {
+      try { return JSON.parse(localStorage.getItem(PDF_STORE_KEY) || "{}"); }
+      catch { return {}; }
+    }
+
+    function savePdfToStore(docId, dataUrl, fileName) {
+      const store = loadPdfStore();
+      store[docId] = { dataUrl, fileName };
+      localStorage.setItem(PDF_STORE_KEY, JSON.stringify(store));
+    }
+
+    function dataUrlToBlobUrl(dataUrl) {
+      const parts = dataUrl.split(",");
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || "application/pdf";
+      const binary = atob(parts[1]);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return URL.createObjectURL(new Blob([bytes], { type: mime }));
+    }
+
     function escapeHtml(str = "") {
       return String(str)
         .replaceAll("&", "&amp;")
@@ -516,22 +545,75 @@
       return val.replace(/^\/+/, "");
     }
 
-    function isPdfUrl(url = "") {
-      return /\.pdf($|\?)/i.test(url);
+    function resolveDocTarget(raw = "") {
+      const val = String(raw || "").trim();
+      if (!val) return { src: "", downloadUrl: "", isPdf: false };
+      if (val.startsWith("local-doc:")) {
+        const key = val.replace("local-doc:", "");
+        const item = loadPdfStore()[key];
+        if (!item) return { src: "", downloadUrl: "", isPdf: false };
+        const blobUrl = dataUrlToBlobUrl(item.dataUrl);
+        return {
+          src: blobUrl,
+          downloadUrl: blobUrl,
+          isPdf: /\.pdf$/i.test(item.fileName || "") || item.dataUrl.includes("application/pdf")
+        };
+      }
+      const driveMatch = val.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
+      if (driveMatch) {
+        return {
+          src: `https://drive.google.com/file/d/${driveMatch[1]}/preview`,
+          downloadUrl: val,
+          isPdf: true
+        };
+      }
+      const clean = normalizeDocUrl(val);
+      return { src: clean, downloadUrl: clean, isPdf: /\.pdf($|\?)/i.test(clean) };
     }
 
-    function openPdfModal(url, title) {
+    docFileInput.addEventListener("change", () => {
+      const file = docFileInput.files && docFileInput.files[0];
+      if (!file) return;
+      const maxLocalBytes = 1.8 * 1024 * 1024;
+      if (file.size > maxLocalBytes) {
+        const suggested = `docs/${file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-")}`;
+        docUrlInput.value = suggested;
+        docFileStatus.textContent = `Fichier > 1,8 Mo : dépose-le dans "${suggested}" sur GitHub (chemin déjà rempli).`;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const docId = "doc-" + Date.now();
+        try {
+          savePdfToStore(docId, reader.result, file.name);
+          docUrlInput.value = "local-doc:" + docId;
+          docFileStatus.textContent = `Enregistré localement : ${file.name} (prêt à publier).`;
+        } catch {
+          docFileStatus.textContent = "Mémoire locale pleine : mets le PDF dans docs/ sur GitHub et saisis son chemin.";
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    function openPdfModal(rawUrl, title) {
+      const target = resolveDocTarget(rawUrl);
+      if (!target.src) {
+        alert("Document introuvable. Vérifie le fichier ou le lien.");
+        return;
+      }
       let modal = document.getElementById("pdfModal");
       if (!modal) {
         modal = document.createElement("div");
         modal.id = "pdfModal";
         modal.style.cssText =
-          "position:fixed;inset:0;background:rgba(2,6,23,.88);z-index:99;display:flex;align-items:center;justify-content:center;padding:14px;";
+          "position:fixed;inset:0;background:rgba(2,6,23,.9);z-index:99;display:flex;align-items:center;justify-content:center;padding:12px;";
         modal.innerHTML = `
-          <div style="background:#131c31;border:1px solid #243354;border-radius:14px;width:100%;max-width:900px;height:85vh;display:flex;flex-direction:column;overflow:hidden;">
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #243354;">
-              <strong id="pdfModalTitle" style="font-size:1rem;"></strong>
-              <button id="pdfModalClose" class="btn btn-outline" type="button">Fermer</button>
+          <div style="background:#131c31;border:1px solid #243354;border-radius:14px;width:100%;max-width:920px;height:86vh;display:flex;flex-direction:column;overflow:hidden;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #243354;">
+              <strong id="pdfModalTitle" style="font-size:0.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></strong>
+              <div style="display:flex;gap:8px;">
+                <a id="pdfExternalLink" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding:6px 10px;font-size:0.8rem;">Ouvrir</a>
+                <button id="pdfModalClose" class="btn btn-outline" type="button" style="padding:6px 10px;font-size:0.8rem;">Fermer</button>
+              </div>
             </div>
             <iframe id="pdfFrame" style="flex:1;width:100%;border:0;background:#0b1120;"></iframe>
           </div>`;
@@ -540,7 +622,8 @@
         modal.addEventListener("click", (e) => { if (e.target === modal) modal.remove(); });
       }
       modal.querySelector("#pdfModalTitle").textContent = title || "Document PDF";
-      modal.querySelector("#pdfFrame").src = url;
+      modal.querySelector("#pdfExternalLink").href = target.downloadUrl || target.src;
+      modal.querySelector("#pdfFrame").src = target.src;
     }
 
     function renderPublic() {
@@ -554,60 +637,29 @@
           (p.category || "").toLowerCase().includes(term);
         return matchCat && matchSearch;
       });
-
       if (filtered.length === 0) {
         grid.innerHTML = `<div class="empty-state">Aucun projet ne correspond à votre recherche pour le moment.</div>`;
         return;
       }
-
-      grid.innerHTML = filtered
-        .map((p) => {
-          const cover = p.imageUrl
-            ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" class="card-cover" loading="lazy" />`
-            : `<div class="card-cover"></div>`;
-
-          const cleanUrl = normalizeDocUrl(p.url);
-          const cleanDoc = normalizeDocUrl(p.docUrl);
-          const actions = [];
-
-          if (cleanDoc && p.status !== "Privé") {
-            if (isPdfUrl(cleanDoc)) {
-              actions.push(
-                `<button type="button" class="btn btn-primary pdf-open-btn" data-url="${escapeHtml(cleanDoc)}" data-title="${escapeHtml(p.title)}" style="flex:1;">Lire le PDF</button>`
-              );
-            }
-            actions.push(
-              `<a href="${escapeHtml(cleanDoc)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Fichier</a>`
-            );
-          } else if (cleanUrl && p.status !== "Privé") {
-            actions.push(
-              `<a href="${escapeHtml(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%;">Ouvrir le projet</a>`
-            );
-          } else {
-            actions.push(
-              `<span class="btn btn-outline" style="width:100%; opacity:0.7; cursor:default;">${escapeHtml(p.status || "Bientôt")}</span>`
-            );
-          }
-
-          return `
-            <article class="card">
-              ${cover}
-              <div class="card-body">
-                <div class="card-meta">
-                  <span class="tag">${escapeHtml(p.category || "Projet")}</span>
-                  <span class="status ${statusClass(p.status)}">${escapeHtml(p.status || "En ligne")}</span>
-                </div>
-                <h3>${escapeHtml(p.title)}</h3>
-                <p>${escapeHtml(p.description)}</p>
-                <div class="card-actions">${actions.join("")}</div>
-              </div>
-            </article>
-          `;
-        })
-        .join("");
-
+      grid.innerHTML = filtered.map((p) => {
+        const cover = p.imageUrl
+          ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" class="card-cover" loading="lazy" />`
+          : `<div class="card-cover"></div>`;
+        const target = resolveDocTarget(p.docUrl);
+        const cleanUrl = normalizeDocUrl(p.url);
+        const actions = [];
+        if (target.src && p.status !== "Privé") {
+          actions.push(`<button type="button" class="btn btn-primary pdf-open-btn" data-raw="${escapeHtml(p.docUrl)}" data-title="${escapeHtml(p.title)}" style="flex:1;">${target.isPdf ? "Lire le PDF" : "Voir le doc"}</button>`);
+          actions.push(`<a href="${escapeHtml(target.downloadUrl || target.src)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Ouvrir</a>`);
+        } else if (cleanUrl && p.status !== "Privé") {
+          actions.push(`<a href="${escapeHtml(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%;">Ouvrir le projet</a>`);
+        } else {
+          actions.push(`<span class="btn btn-outline" style="width:100%; opacity:0.7; cursor:default;">${escapeHtml(p.status || "Bientôt")}</span>`);
+        }
+        return `<article class="card">${cover}<div class="card-body"><div class="card-meta"><span class="tag">${escapeHtml(p.category || "Projet")}</span><span class="status ${statusClass(p.status)}">${escapeHtml(p.status || "En ligne")}</span></div><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(p.description)}</p><div class="card-actions">${actions.join("")}</div></div></article>`;
+      }).join("");
       grid.querySelectorAll(".pdf-open-btn").forEach((btn) => {
-        btn.addEventListener("click", () => openPdfModal(btn.dataset.url, btn.dataset.title));
+        btn.addEventListener("click", () => openPdfModal(btn.dataset.raw, btn.dataset.title));
       });
     }
 
@@ -616,28 +668,7 @@
         adminList.innerHTML = `<div class="empty-state">Aucun projet publié pour le moment.</div>`;
         return;
       }
-
-      adminList.innerHTML = allProjects
-        .map(
-          (p) => `
-        <article class="card">
-          <div class="card-body">
-            <div class="card-meta">
-              <span class="tag">${escapeHtml(p.category)}</span>
-              <span class="status ${statusClass(p.status)}">${escapeHtml(p.status)}</span>
-            </div>
-            <h3>${escapeHtml(p.title)}</h3>
-            <p>${escapeHtml(p.description)}</p>
-            <div class="card-actions">
-              <button class="btn btn-outline edit-btn" data-id="${escapeHtml(p.id)}" style="flex:1;">Modifier</button>
-              <button class="btn btn-danger del-btn" data-id="${escapeHtml(p.id)}">Supprimer</button>
-            </div>
-          </div>
-        </article>
-      `
-        )
-        .join("");
-
+      adminList.innerHTML = allProjects.map((p) => `<article class="card"><div class="card-body"><div class="card-meta"><span class="tag">${escapeHtml(p.category)}</span><span class="status ${statusClass(p.status)}">${escapeHtml(p.status)}</span></div><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(p.description)}</p><div class="card-actions"><button class="btn btn-outline edit-btn" data-id="${escapeHtml(p.id)}" style="flex:1;">Modifier</button><button class="btn btn-danger del-btn" data-id="${escapeHtml(p.id)}">Supprimer</button></div></div></article>`).join("");
       adminList.querySelectorAll(".edit-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const item = allProjects.find((x) => x.id === btn.dataset.id);
@@ -647,23 +678,21 @@
           document.getElementById("category").value = item.category || "Web App";
           document.getElementById("status").value = item.status || "En ligne";
           document.getElementById("url").value = item.url || "";
-          document.getElementById("docUrl").value = item.docUrl || "";
+          docUrlInput.value = item.docUrl || "";
           document.getElementById("imageUrl").value = item.imageUrl || "";
           document.getElementById("description").value = item.description || "";
+          docFileStatus.textContent = "";
           formTitle.textContent = "Modifier le projet";
           saveBtn.textContent = "Enregistrer";
           cancelEditBtn.classList.remove("hidden");
           window.scrollTo({ top: 0, behavior: "smooth" });
         });
       });
-
       adminList.querySelectorAll(".del-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           if (confirm("Supprimer définitivement ce projet ?")) {
             allProjects = allProjects.filter((x) => x.id !== btn.dataset.id);
-            saveLocal();
-            renderAdmin();
-            renderPublic();
+            saveLocal(); renderAdmin(); renderPublic();
           }
         });
       });
@@ -672,6 +701,8 @@
     function resetForm() {
       projectForm.reset();
       document.getElementById("projectId").value = "";
+      docFileInput.value = "";
+      docFileStatus.textContent = "";
       formTitle.textContent = "Ajouter un nouveau projet";
       saveBtn.textContent = "Publier";
       cancelEditBtn.classList.add("hidden");
@@ -682,14 +713,12 @@
       publicView.classList.toggle("hidden", admin);
       adminView.classList.toggle("hidden", !admin);
       toggleAdminBtn.textContent = admin ? "Voir le site" : "Espace Admin";
-      if (admin) renderAdmin();
-      else renderPublic();
+      if (admin) renderAdmin(); else renderPublic();
     }
 
     toggleAdminBtn.addEventListener("click", () => setView(!inAdmin));
     logoBtn.addEventListener("click", () => setView(false));
     cancelEditBtn.addEventListener("click", resetForm);
-
     filterBar.addEventListener("click", (e) => {
       const btn = e.target.closest(".chip");
       if (!btn) return;
@@ -698,9 +727,7 @@
       activeCategory = btn.dataset.cat;
       renderPublic();
     });
-
     searchInput.addEventListener("input", renderPublic);
-
     projectForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const id = document.getElementById("projectId").value;
@@ -710,11 +737,10 @@
         category: document.getElementById("category").value,
         status: document.getElementById("status").value,
         url: document.getElementById("url").value.trim(),
-        docUrl: document.getElementById("docUrl").value.trim(),
+        docUrl: docUrlInput.value.trim(),
         imageUrl: document.getElementById("imageUrl").value.trim(),
         description: document.getElementById("description").value.trim()
       };
-
       if (id) {
         allProjects = allProjects.map((p) => (p.id === id ? payload : p));
         adminMsg.textContent = "Projet mis à jour avec succès.";
@@ -722,11 +748,7 @@
         allProjects.unshift(payload);
         adminMsg.textContent = "Projet publié avec succès sur Pivot Digital.";
       }
-
-      saveLocal();
-      resetForm();
-      renderAdmin();
-      renderPublic();
+      saveLocal(); resetForm(); renderAdmin(); renderPublic();
     });
 
     renderPublic();

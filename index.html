@@ -66,6 +66,11 @@
     @media (min-width: 760px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
     .card-cover { width: 100%; height: 112px; object-fit: cover; background: linear-gradient(135deg, #162442, #0f172a); display: block; }
+    .card-cover-placeholder { width: 100%; height: 112px; display: flex; align-items: center; justify-content: center; font-size: 1.9rem; font-weight: 800; letter-spacing: 0.5px; color: rgba(255, 255, 255, 0.92); border-bottom: 1px solid var(--border); }
+    .cover-webapp { background: linear-gradient(135deg, #0284c7, #0f172a); }
+    .cover-eps { background: linear-gradient(135deg, #059669, #0f172a); }
+    .cover-edu { background: linear-gradient(135deg, #4f46e5, #0f172a); }
+    .cover-pdf { background: linear-gradient(135deg, #d97706, #0f172a); }
     .card-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .card-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
     .tag { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--primary); font-weight: 700; }
@@ -91,13 +96,13 @@
     .empty-state { grid-column: 1 / -1; text-align: center; padding: 28px 16px; color: var(--muted); background: var(--surface); border: 1px dashed var(--border); border-radius: 14px; }
     footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 24px 16px 36px; }
 
-    .pd-folders-section { margin-top: 18px; }
+    .pd-folders-section { margin-top: 18px; padding-bottom: 18px; }
     .pd-folders-head { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .pd-folders-create { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 240px; }
     .pd-folders-create input { flex: 1; min-width: 180px; }
     .pd-folders-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (min-width: 760px) { .pd-folders-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    .pd-folder-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, transform .15s; }
+    .pd-folder-card { min-width: 0; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, transform .15s; }
     .pd-folder-card:hover, .pd-folder-card.active { border-color: var(--primary); transform: translateY(-1px); }
     .pd-folder-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .pd-folder-name { font-weight: 700; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -218,8 +223,6 @@
       </div>
     </div>
   </div>
-
-  <footer>Pivot Digital — Jules Gnoumou</footer>
   <script>
     const STORAGE_KEY = "pivot_digital_projets";
     const PDF_STORE_KEY = "pivot_digital_pdf_blobs";
@@ -272,6 +275,19 @@
       if (status === "En ligne") return "online";
       if (status === "Privé") return "private";
       return "soon";
+    }
+    function coverMarkup(p) {
+      if (p.imageUrl) {
+        return `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" class="card-cover" loading="lazy" />`;
+      }
+      const map = {
+        "Web App": ["cover-webapp", "⚡"],
+        "Outils EPS": ["cover-eps", "🏃"],
+        "Éducation": ["cover-edu", "🎓"],
+        "Documents / PDF": ["cover-pdf", "📄"]
+      };
+      const [cls, icon] = map[p.category] || ["cover-webapp", "❖"];
+      return `<div class="card-cover-placeholder ${cls}" aria-hidden="true">${icon}</div>`;
     }
     function normalizeDocUrl(raw = "") {
       const val = String(raw || "").trim();
@@ -354,6 +370,8 @@
       return { src: clean, downloadUrl: clean, isPdf: /\.pdf($|\?)/i.test(clean), canEmbed: !isGithubReleaseDownload(clean) };
     }
   </script>
+
+  <footer>Pivot Digital — Jules Gnoumou</footer>
   <script>
     function openPdfModal(rawUrl, title) {
       const target = resolveDocTarget(rawUrl);
@@ -393,16 +411,26 @@
         return;
       }
       grid.innerHTML = filtered.map((p) => {
-        const cover = p.imageUrl ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" class="card-cover" loading="lazy" />` : `<div class="card-cover"></div>`;
+        const cover = coverMarkup(p);
         const target = resolveDocTarget(p.docUrl);
         const cleanUrl = normalizeDocUrl(p.url);
         const isRelease = isGithubReleaseDownload(target.downloadUrl || p.docUrl || "");
         const actions = [];
-        if (p.status === "Privé") actions.push(`<span class="btn btn-outline" style="width:100%;opacity:0.7;cursor:default;">Privé</span>`);
-        else if (isRelease) actions.push(`<button type="button" class="btn btn-outline release-info-btn" style="width:100%;">Lecture bloquée (Release)</button>`);
-        else if (target.src && target.canEmbed) actions.push(`<button type="button" class="btn btn-primary pdf-open-btn" data-raw="${escapeHtml(p.docUrl)}" data-title="${escapeHtml(p.title)}" style="width:100%;">${target.isPdf ? "Lire le PDF" : "Voir le doc"}</button>`);
-        else if (cleanUrl) actions.push(`<a href="${escapeHtml(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%;">Ouvrir le projet</a>`);
-        else actions.push(`<span class="btn btn-outline" style="width:100%;opacity:0.7;cursor:default;">${escapeHtml(p.status || "Bientôt")}</span>`);
+
+        if (p.status === "Privé") {
+          actions.push(`<span class="btn btn-outline" style="width:100%;opacity:0.7;cursor:default;">Privé</span>`);
+        } else if (isRelease) {
+          actions.push(`<button type="button" class="btn btn-outline release-info-btn" style="width:100%;">Extrait / Lien bloqué</button>`);
+        } else if (target.src && target.canEmbed) {
+          actions.push(`<button type="button" class="btn btn-primary pdf-open-btn" data-raw="${escapeHtml(p.docUrl)}" data-title="${escapeHtml(p.title)}" style="width:100%;">${target.isPdf ? "Lire le PDF" : "Voir le doc"}</button>`);
+        } else if (cleanUrl) {
+          actions.push(`<a href="${escapeHtml(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%;">Ouvrir le projet</a>`);
+        } else if (p.status === "Bientôt") {
+          actions.push(`<span class="btn btn-outline" style="width:100%;opacity:0.7;cursor:default;">Bientôt disponible</span>`);
+        } else {
+          actions.push(`<span class="btn btn-outline" style="width:100%;opacity:0.8;cursor:default;">Fiche info</span>`);
+        }
+
         return `<article class="card">${cover}<div class="card-body"><div class="card-meta"><span class="tag">${escapeHtml(p.category || "Projet")}</span><span class="status ${statusClass(p.status)}">${escapeHtml(p.status || "En ligne")}</span></div><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(p.description)}</p><div class="card-actions">${actions.join("")}</div></div></article>`;
       }).join("");
       grid.querySelectorAll(".pdf-open-btn").forEach((btn) => btn.addEventListener("click", () => openPdfModal(btn.dataset.raw, btn.dataset.title)));

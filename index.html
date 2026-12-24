@@ -46,7 +46,6 @@
     .brand { font-weight: 800; font-size: 1.1rem; letter-spacing: 0.2px; }
     .brand span { color: var(--primary); }
     .container { max-width: 1040px; margin: 0 auto; padding: 16px; }
-
     .search-box {
       width: 100%;
       padding: 12px 14px;
@@ -141,6 +140,7 @@
         <div id="pdPublicFoldersGrid" class="pd-folders-grid"></div>
       </section>
     </section>
+
     <section id="adminView" style="display:none;">
       <div class="panel">
         <h2 id="formTitle" style="margin:0 0 12px;font-size:1.1rem;">Ajouter un projet ou document</h2>
@@ -223,6 +223,8 @@
       </div>
     </div>
   </div>
+
+  <footer>Pivot Digital — Jules Gnoumou</footer>
   <script>
     const STORAGE_KEY = "pivot_digital_projets";
     const PDF_STORE_KEY = "pivot_digital_pdf_blobs";
@@ -370,8 +372,6 @@
       return { src: clean, downloadUrl: clean, isPdf: /\.pdf($|\?)/i.test(clean), canEmbed: !isGithubReleaseDownload(clean) };
     }
   </script>
-
-  <footer>Pivot Digital — Jules Gnoumou</footer>
   <script>
     function openPdfModal(rawUrl, title) {
       const target = resolveDocTarget(rawUrl);
@@ -458,8 +458,10 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       }));
       adminList.querySelectorAll(".del-btn").forEach((btn) => btn.addEventListener("click", () => {
-        allProjects = allProjects.filter((x) => x.id !== btn.dataset.id);
+        const id = btn.dataset.id;
+        allProjects = allProjects.filter((x) => x.id !== id);
         saveLocal(); renderPublic(); renderAdmin();
+        window.pdSync?.deleteProject(id);
       }));
     }
 
@@ -486,6 +488,7 @@
           folders = folders.filter((f) => f.id !== id);
           if (activeFolderId === id) { activeFolderId = null; folderModal.classList.remove("open"); }
           saveFolders(); renderFolders();
+          window.pdSync?.deleteFolder(id);
         }));
       }
       renderPublicFolders();
@@ -516,6 +519,7 @@
       filesList.querySelectorAll(".pd-del-file").forEach((btn) => btn.addEventListener("click", () => {
         folder.files = folder.files.filter((x) => x.id !== btn.dataset.fileId);
         saveFolders(); renderFolderFiles(folder); renderFolders();
+        window.pdSync?.saveFolder(folder);
       }));
     }
   </script>
@@ -545,6 +549,7 @@
         folder.files.unshift({ id, name: file.name, size: file.size, mime: file.type || "fichier", blobKey, url: "" });
       });
       saveFolders(); renderFolderFiles(folder); renderFolders();
+      window.pdSync?.saveFolder(folder);
     }
 
     docFileInput.addEventListener("change", () => {
@@ -562,18 +567,21 @@
     projectForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const editId = document.getElementById("editId").value.trim();
+      const docUrlVal = pendingLocalDocKey || document.getElementById("docUrlInput").value.trim();
       const record = {
         id: editId || "proj-" + Date.now(),
         title: document.getElementById("titleInput").value.trim(),
         category: document.getElementById("categoryInput").value,
         status: document.getElementById("statusInput").value,
         url: document.getElementById("urlInput").value.trim(),
-        docUrl: pendingLocalDocKey || document.getElementById("docUrlInput").value.trim(),
+        docUrl: docUrlVal.startsWith("local-doc:") ? "" : docUrlVal,
         imageUrl: document.getElementById("imageUrlInput").value.trim(),
         description: document.getElementById("descriptionInput").value.trim()
       };
-      allProjects = editId ? allProjects.map((p) => (p.id === editId ? record : p)) : [record, ...allProjects];
+      const localRecord = { ...record, docUrl: docUrlVal };
+      allProjects = editId ? allProjects.map((p) => (p.id === editId ? localRecord : p)) : [localRecord, ...allProjects];
       saveLocal(); resetForm(); renderPublic(); renderAdmin();
+      window.pdSync?.saveProject(record);
     });
 
     document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
@@ -583,8 +591,10 @@
       e.preventDefault();
       const name = newFolderInput.value.trim();
       if (!name) return;
-      folders.unshift({ id: "dir_" + Date.now(), name, files: [] });
+      const newFolder = { id: "dir_" + Date.now(), name, files: [] };
+      folders.unshift(newFolder);
       newFolderInput.value = ""; saveFolders(); renderFolders();
+      window.pdSync?.saveFolder(newFolder);
     });
 
     dropzone.addEventListener("click", () => { if (!readOnlyModal) multiFileInput.click(); });
@@ -601,6 +611,7 @@
       folder.files = Array.isArray(folder.files) ? folder.files : [];
       folder.files.unshift({ id: "lnk_" + Date.now(), name: linkNameInput.value.trim() || url, size: null, mime: "Lien externe", blobKey: "", url });
       linkNameInput.value = ""; linkUrlInput.value = ""; saveFolders(); renderFolderFiles(folder); renderFolders();
+      window.pdSync?.saveFolder(folder);
     });
 
     closeFolderModalBtn.addEventListener("click", () => { folderModal.classList.remove("open"); resetFolderModalMode(); });
@@ -618,6 +629,95 @@
 
     searchInput.addEventListener("input", renderPublic);
     renderFilters(); renderPublic(); renderAdmin(); renderFolders();
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCjxBy_tOIRT8CtVEKUscNB125gUZbY1Os",
+      authDomain: "pivot-digital-da113.firebaseapp.com",
+      projectId: "pivot-digital-da113",
+      storageBucket: "pivot-digital-da113.firebasestorage.app",
+      messagingSenderId: "230549566789",
+      appId: "1:230549566789:web:70ded838163ea8e3f5fa2c",
+      measurementId: "G-JTZRH870F8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let analytics = null;
+    try { analytics = getAnalytics(app); } catch (e) {}
+
+    function sanitizeFolderForCloud(folder) {
+      const files = Array.isArray(folder.files) ? folder.files : [];
+      return {
+        id: folder.id,
+        name: folder.name,
+        files: files.map((f) => ({
+          id: f.id,
+          name: f.name,
+          size: f.size ?? null,
+          mime: f.mime || "Document",
+          url: f.url || "",
+          blobKey: ""
+        }))
+      };
+    }
+
+    window.pivotFirebase = { app, db, analytics, collection, doc, setDoc, deleteDoc, onSnapshot };
+    window.pdSync = {
+      async saveProject(record) {
+        if (!record?.id) return;
+        try { await setDoc(doc(db, "pivot_projects", record.id), record, { merge: true }); }
+        catch (err) { console.warn("Firestore saveProject:", err); }
+      },
+      async deleteProject(id) {
+        if (!id) return;
+        try { await deleteDoc(doc(db, "pivot_projects", id)); }
+        catch (err) { console.warn("Firestore deleteProject:", err); }
+      },
+      async saveFolder(folder) {
+        if (!folder?.id) return;
+        try { await setDoc(doc(db, "pivot_folders", folder.id), sanitizeFolderForCloud(folder), { merge: true }); }
+        catch (err) { console.warn("Firestore saveFolder:", err); }
+      },
+      async deleteFolder(id) {
+        if (!id) return;
+        try { await deleteDoc(doc(db, "pivot_folders", id)); }
+        catch (err) { console.warn("Firestore deleteFolder:", err); }
+      }
+    };
+
+    onSnapshot(collection(db, "pivot_projects"), (snap) => {
+      if (snap.empty) return;
+      const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const localById = new Map(allProjects.map((p) => [p.id, p]));
+      allProjects = remote.map((r) => {
+        const loc = localById.get(r.id);
+        return loc?.docUrl?.startsWith("local-doc:") && !r.docUrl ? { ...r, docUrl: loc.docUrl } : r;
+      });
+      saveLocal(); renderPublic(); renderAdmin();
+    }, (err) => console.warn("Firestore projects listener:", err));
+
+    onSnapshot(collection(db, "pivot_folders"), (snap) => {
+      if (snap.empty) return;
+      folders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      saveFolders(); renderFolders();
+      if (activeFolderId) {
+        const current = folders.find((f) => f.id === activeFolderId);
+        if (current) renderFolderFiles(current);
+      }
+    }, (err) => console.warn("Firestore folders listener:", err));
   </script>
 </body>
 </html>

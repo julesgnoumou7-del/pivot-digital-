@@ -642,6 +642,7 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
+    // Configuration Web (sans npm ni bundler)
     const firebaseConfig = {
       apiKey: "AIzaSyCjxBy_tOIRT8CtVEKUscNB125gUZbY1Os",
       authDomain: "pivot-digital-da113.firebaseapp.com",
@@ -658,7 +659,6 @@
     let analytics = null;
     try { analytics = getAnalytics(app); } catch (e) {}
 
-    // Petit indicateur discret dans le header pour voir l'erreur exacte sur mobile
     const topbar = document.querySelector(".topbar");
     const syncBadge = document.createElement("small");
     syncBadge.id = "pdSyncStatus";

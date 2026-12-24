@@ -658,6 +658,19 @@
     let analytics = null;
     try { analytics = getAnalytics(app); } catch (e) {}
 
+    // Petit indicateur discret dans le header pour voir l'erreur exacte sur mobile
+    const topbar = document.querySelector(".topbar");
+    const syncBadge = document.createElement("small");
+    syncBadge.id = "pdSyncStatus";
+    syncBadge.style.cssText = "font-size:0.75rem;color:#94a3b8;white-space:nowrap;";
+    syncBadge.textContent = "Sync…";
+    if (topbar) topbar.insertBefore(syncBadge, topbar.lastElementChild);
+
+    function setSyncState(text, color = "#94a3b8") {
+      syncBadge.textContent = text;
+      syncBadge.style.color = color;
+    }
+
     function sanitizeFolderForCloud(folder) {
       const files = Array.isArray(folder.files) ? folder.files : [];
       return {
@@ -674,31 +687,56 @@
       };
     }
 
+    let projectsReady = false;
+    let foldersReady = false;
+
     window.pivotFirebase = { app, db, analytics, collection, doc, setDoc, deleteDoc, onSnapshot };
     window.pdSync = {
       async saveProject(record) {
         if (!record?.id) return;
-        try { await setDoc(doc(db, "pivot_projects", record.id), record, { merge: true }); }
-        catch (err) { console.warn("Firestore saveProject:", err); }
+        try {
+          await setDoc(doc(db, "pivot_projects", record.id), record, { merge: true });
+          setSyncState("Firestore OK", "#86efac");
+        } catch (err) {
+          console.error("Firestore saveProject:", err);
+          setSyncState(`Erreur: ${err.code || err.message}`, "#fca5a5");
+        }
       },
       async deleteProject(id) {
         if (!id) return;
-        try { await deleteDoc(doc(db, "pivot_projects", id)); }
-        catch (err) { console.warn("Firestore deleteProject:", err); }
+        try {
+          await deleteDoc(doc(db, "pivot_projects", id));
+          setSyncState("Firestore OK", "#86efac");
+        } catch (err) {
+          console.error("Firestore deleteProject:", err);
+          setSyncState(`Erreur: ${err.code || err.message}`, "#fca5a5");
+        }
       },
       async saveFolder(folder) {
         if (!folder?.id) return;
-        try { await setDoc(doc(db, "pivot_folders", folder.id), sanitizeFolderForCloud(folder), { merge: true }); }
-        catch (err) { console.warn("Firestore saveFolder:", err); }
+        try {
+          await setDoc(doc(db, "pivot_folders", folder.id), sanitizeFolderForCloud(folder), { merge: true });
+          setSyncState("Firestore OK", "#86efac");
+        } catch (err) {
+          console.error("Firestore saveFolder:", err);
+          setSyncState(`Erreur: ${err.code || err.message}`, "#fca5a5");
+        }
       },
       async deleteFolder(id) {
         if (!id) return;
-        try { await deleteDoc(doc(db, "pivot_folders", id)); }
-        catch (err) { console.warn("Firestore deleteFolder:", err); }
+        try {
+          await deleteDoc(doc(db, "pivot_folders", id));
+          setSyncState("Firestore OK", "#86efac");
+        } catch (err) {
+          console.error("Firestore deleteFolder:", err);
+          setSyncState(`Erreur: ${err.code || err.message}`, "#fca5a5");
+        }
       }
     };
 
     onSnapshot(collection(db, "pivot_projects"), (snap) => {
+      projectsReady = true;
+      setSyncState("En direct", "#86efac");
       if (snap.empty) return;
       const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       const localById = new Map(allProjects.map((p) => [p.id, p]));
@@ -707,9 +745,14 @@
         return loc?.docUrl?.startsWith("local-doc:") && !r.docUrl ? { ...r, docUrl: loc.docUrl } : r;
       });
       saveLocal(); renderPublic(); renderAdmin();
-    }, (err) => console.warn("Firestore projects listener:", err));
+    }, (err) => {
+      console.error("Firestore projects listener:", err);
+      setSyncState(`Erreur: ${err.code || "lecture"}`, "#fca5a5");
+    });
 
     onSnapshot(collection(db, "pivot_folders"), (snap) => {
+      foldersReady = true;
+      if (projectsReady) setSyncState("En direct", "#86efac");
       if (snap.empty) return;
       folders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       saveFolders(); renderFolders();
@@ -717,7 +760,10 @@
         const current = folders.find((f) => f.id === activeFolderId);
         if (current) renderFolderFiles(current);
       }
-    }, (err) => console.warn("Firestore folders listener:", err));
+    }, (err) => {
+      console.error("Firestore folders listener:", err);
+      setSyncState(`Erreur: ${err.code || "dossiers"}`, "#fca5a5");
+    });
   </script>
 </body>
 </html>

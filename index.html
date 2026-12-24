@@ -3,390 +3,148 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pivot Digital — Projets, Applications & Outils Web</title>
+  <title>Pivot Digital — Portail Web Apps, EPS & Documents</title>
   <style>
     :root {
       --bg: #0b1120;
       --surface: #131c31;
-      --surface-hover: #1a2642;
+      --surface-2: #18233d;
       --border: #243354;
-      --text: #f1f5f9;
+      --text: #e5edf8;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --success: #22c55e;
-      --warning: #f59e0b;
+      --primary: #38bdf8;
+      --primary-ink: #04131f;
+      --ok: #22c55e;
+      --warn: #f59e0b;
       --danger: #ef4444;
-      --radius: 14px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
+      line-height: 1.45;
     }
 
-    a { color: inherit; text-decoration: none; }
-
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 0 18px;
-    }
-
-    /* Navbar */
-    .navbar {
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(11, 17, 32, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 0;
-    }
-
-    .nav-inner {
+      z-index: 40;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      padding: 12px 16px;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
     }
 
-    .brand {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      cursor: pointer;
-    }
+    .brand { font-weight: 800; font-size: 1.1rem; letter-spacing: 0.2px; }
+    .brand span { color: var(--primary); }
+    .container { max-width: 1040px; margin: 0 auto; padding: 16px; }
 
-    .brand span { color: var(--accent); }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn-primary { background: var(--accent); color: #0b1120; }
-    .btn-primary:hover { background: #7dd3fc; }
-
-    .btn-outline {
-      background: transparent;
-      border-color: var(--border);
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: var(--text);
-    }
-    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      border-color: rgba(239, 68, 68, 0.4);
-      color: #fca5a5;
-    }
-
-    /* Hero */
-    .hero {
-      padding: 44px 0 28px;
-      text-align: center;
-    }
-    .hero-badge {
-      display: inline-block;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      color: var(--accent);
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-bottom: 14px;
-    }
-
-    .hero h1 {
-      font-size: clamp(1.85rem, 5vw, 2.9rem);
-      font-weight: 800;
-      letter-spacing: -1px;
+      font-size: 0.95rem;
       margin-bottom: 12px;
     }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .chip { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 8px 14px; border-radius: 999px; font-size: 0.85rem; white-space: nowrap; cursor: pointer; }
+    .chip.active { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); font-weight: 700; }
 
-    .hero p {
-      color: var(--muted);
-      max-width: 640px;
-      margin: 0 auto 24px;
-      font-size: 1rem;
-    }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 760px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+    .card-cover { width: 100%; height: 112px; object-fit: cover; background: linear-gradient(135deg, #162442, #0f172a); display: block; }
+    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .card-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tag { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--primary); font-weight: 700; }
+    .status { font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .status.online { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .status.private { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .status.soon { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+    .card h3 { margin: 0; font-size: 0.98rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.82rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .card-actions { margin-top: auto; padding-top: 6px; display: flex; flex-direction: column; gap: 6px; }
 
-    /* Controls */
-    .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
+    .btn { display: inline-flex; justify-content: center; align-items: center; gap: 6px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.84rem; font-weight: 600; text-decoration: none; cursor: pointer; background: var(--surface-2); color: var(--text); }
+    .btn-primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+    .btn-outline { background: transparent; color: var(--text); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
 
-    .search-input {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
-    }
-    .search-input:focus { border-color: var(--accent); }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+    .form-grid { display: grid; gap: 12px; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.92rem; }
+    .admin-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .admin-item:last-child { border-bottom: 0; }
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 28px 16px; color: var(--muted); background: var(--surface); border: 1px dashed var(--border); border-radius: 14px; }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 24px 16px 36px; }
 
-    .filters {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-
-    .chip {
-      white-space: nowrap;
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .chip.active {
-      background: var(--accent);
-      color: #0b1120;
-      border-color: var(--accent);
-    }
-
-    /* Grid & Cards */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 12px;
-      padding-bottom: 36px;
-    }
-
-    .card {
-      background: linear-gradient(180deg, #16223b 0%, #10182b 100%);
-      border: 1px solid rgba(56, 189, 248, 0.14);
-      border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(56, 189, 248, 0.55);
-      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.12);
-    }
-    .card-cover {
-      width: 100%;
-      height: 92px;
-      object-fit: cover;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.95));
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .card-body {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      gap: 7px;
-    }
-
-    .card-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.7rem;
-    }
-
-    .tag {
-      color: var(--accent);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      font-size: 0.68rem;
-    }
-
-    .status {
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.68rem;
-    }
-
-    .status-en-ligne { background: rgba(34, 197, 94, 0.15); color: #86efac; }
-    .status-bientot { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
-    .status-prive { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
-
-    .card h3 {
-      font-size: 0.96rem;
-      font-weight: 700;
-      line-height: 1.25;
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .card p {
-      color: #a8b6cc;
-      font-size: 0.8rem;
-      line-height: 1.4;
-      flex: 1;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .card-actions { margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; }
-    .card-actions .btn { padding: 7px 11px; font-size: 0.8rem; border-radius: 8px; }
-
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--muted);
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-    }
-
-    /* Admin Panel */
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin: 24px 0;
-    }
-
-    .form-grid { display: grid; gap: 12px; margin-top: 14px; }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.95rem;
-      font-family: inherit;
-    }
-
-    textarea { min-height: 85px; resize: vertical; }
-    .hidden { display: none !important; }
-
-    .toast {
-      margin-top: 8px;
-      font-size: 0.9rem;
-      color: var(--accent);
-    }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 24px 0;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-
-    @media (max-width: 520px) {
-      .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-      .card-cover { height: 76px; }
-      .card-body { padding: 10px; gap: 6px; }
-    }
+    .pd-folders-section { margin-top: 18px; }
+    .pd-folders-head { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .pd-folders-create { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 240px; }
+    .pd-folders-create input { flex: 1; min-width: 180px; }
+    .pd-folders-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 760px) { .pd-folders-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .pd-folder-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, transform .15s; }
+    .pd-folder-card:hover, .pd-folder-card.active { border-color: var(--primary); transform: translateY(-1px); }
+    .pd-folder-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .pd-folder-name { font-weight: 700; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pd-folder-meta { font-size: 0.78rem; color: var(--muted); }
+    .pd-drop-modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); z-index: 120; display: none; align-items: center; justify-content: center; padding: 12px; }
+    .pd-drop-modal.open { display: flex; }
+    .pd-drop-box { width: 100%; max-width: 680px; max-height: 88vh; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
+    .pd-drop-hdr { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    .pd-drop-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .pd-dropzone { border: 2px dashed var(--border); border-radius: 12px; padding: 18px 14px; text-align: center; background: var(--bg); cursor: pointer; }
+    .pd-dropzone.dragover { border-color: var(--primary); background: rgba(56, 189, 248, 0.08); }
+    .pd-file-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); flex-wrap: wrap; }
+    .pd-file-name { font-size: 0.86rem; font-weight: 600; word-break: break-word; }
+    .pd-file-sub { font-size: 0.75rem; color: var(--muted); }
   </style>
 </head>
 <body>
-
-  <header class="navbar">
-    <div class="container nav-inner">
-      <div class="brand" id="logoBtn">Pivot<span>Digital</span></div>
-      <div style="display:flex; gap:8px;">
-        <button id="toggleAdminBtn" class="btn btn-outline">Espace Admin</button>
-        <button id="logoutBtn" class="btn btn-outline hidden">Déconnexion</button>
-      </div>
-    </div>
+  <header class="topbar">
+    <div class="brand">Pivot<span>Digital</span></div>
+    <button id="toggleViewBtn" class="btn btn-outline" type="button">Espace Admin</button>
   </header>
 
   <main class="container">
-    <!-- VUE PUBLIQUE -->
-    <div id="publicView">
-      <section class="hero">
-        <span class="hero-badge">Portail officiel de créations numériques</span>
-        <h1>Applications, outils pédagogiques & solutions web</h1>
-        <p>
-          Bienvenue sur <strong>Pivot Digital</strong>. Retrouvez ici l’ensemble de mes réalisations :
-          applications de gestion, plateformes éducatives, outils EPS et projets web conçus pour le terrain.
-        </p>
-        <a href="#projets" class="btn btn-primary">Explorer mes réalisations</a>
-      </section>
+    <section id="publicView">
+      <input id="searchInput" class="search-box" type="search" placeholder="Rechercher un projet, une application ou un PDF..." />
+      <div id="categoryFilters" class="filters"></div>
+      <div id="projectsGrid" class="grid"></div>
 
-      <section id="projets">
-        <div class="controls">
-          <input
-            type="search"
-            id="searchInput"
-            class="search-input"
-            placeholder="Rechercher un projet, une application ou un outil..."
-          />
-          <div class="filters" id="filterBar">
-            <button class="chip active" data-cat="Tous">Tous</button>
-            <button class="chip" data-cat="Web App">Web App</button>
-            <button class="chip" data-cat="Outils EPS">Outils EPS</button>
-            <button class="chip" data-cat="Éducation">Éducation</button>
-            <button class="chip" data-cat="Documents / PDF">Documents / PDF</button>
+      <section id="publicFoldersSection" class="panel pd-folders-section" style="margin-top:20px;">
+        <div class="pd-folders-head" style="margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0;font-size:1.05rem;">Dossiers partagés</h2>
+            <small style="color:var(--muted);">Cliquez sur un dossier pour consulter ses documents et liens.</small>
           </div>
         </div>
-
-        <div class="grid" id="projectsGrid"></div>
+        <div id="pdPublicFoldersGrid" class="pd-folders-grid"></div>
       </section>
-    </div>
-
-    <!-- VUE ADMIN -->
-    <div id="adminView" class="hidden">
+    </section>
+    <section id="adminView" style="display:none;">
       <div class="panel">
-        <h2 id="formTitle">Ajouter un nouveau projet</h2>
-        <p style="color:var(--muted); font-size:0.85rem; margin-top:4px;">
-          Mode actif : <strong id="storageModeLabel">Local (prêt pour Firebase)</strong>
-        </p>
+        <h2 id="formTitle" style="margin:0 0 12px;font-size:1.1rem;">Ajouter un projet ou document</h2>
         <form id="projectForm" class="form-grid">
-          <input type="hidden" id="projectId" />
+          <input type="hidden" id="editId" />
+          <div><label for="titleInput">Titre *</label><input id="titleInput" required placeholder="Ex. Eaux et forêts" /></div>
           <div>
-            <label for="title">Titre du projet *</label>
-            <input type="text" id="title" required placeholder="Ex: Gestion Absences Lycée" />
-          </div>
-          <div>
-            <label for="category">Catégorie *</label>
-            <select id="category">
+            <label for="categoryInput">Catégorie</label>
+            <select id="categoryInput">
               <option value="Web App">Web App</option>
               <option value="Outils EPS">Outils EPS</option>
               <option value="Éducation">Éducation</option>
@@ -394,364 +152,444 @@
             </select>
           </div>
           <div>
-            <label for="status">Statut *</label>
-            <select id="status">
+            <label for="statusInput">Statut</label>
+            <select id="statusInput">
               <option value="En ligne">En ligne</option>
-              <option value="Bientôt">Bientôt</option>
               <option value="Privé">Privé</option>
+              <option value="Bientôt">Bientôt</option>
             </select>
           </div>
+          <div><label for="urlInput">Lien du projet / Web App (optionnel)</label><input id="urlInput" placeholder="https://..." /></div>
+          <div><label for="docUrlInput">Lien Google Drive (/preview) ou chemin docs/ (recommandé)</label><input id="docUrlInput" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" /></div>
           <div>
-            <label for="url">Lien du site / outil (URL)</label>
-            <input type="url" id="url" placeholder="https://..." />
+            <label for="docFileInput">Test local temporaire (évitez les gros PDF)</label>
+            <input id="docFileInput" type="file" accept=".pdf,.doc,.docx" />
+            <small id="docFileStatus" style="color:var(--muted);display:block;margin-top:4px;">Aucun fichier local sélectionné.</small>
           </div>
-          <div>
-            <label for="docUrl">Document / PDF (chemin GitHub ex: docs/cours.pdf ou URL)</label>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <input type="text" id="docUrl" placeholder="docs/fiche-eps.pdf ou https://..." style="flex:1; min-width:200px;" />
-              <label for="docFileInput" class="btn btn-outline" style="margin:0; cursor:pointer;">Choisir PDF / Doc</label>
-              <input type="file" id="docFileInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt" class="hidden" />
-            </div>
-            <div id="docFileStatus" class="toast" style="margin-top:6px;"></div>
+          <div><label for="imageUrlInput">Lien de l'image de couverture (optionnel)</label><input id="imageUrlInput" placeholder="https://.../apercu.jpg" /></div>
+          <div><label for="descriptionInput">Description *</label><textarea id="descriptionInput" rows="3" required placeholder="Explique en 2 lignes ce que fait cet outil..."></textarea></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Publier</button>
+            <button type="button" id="cancelEditBtn" class="btn btn-outline">Réinitialiser</button>
+            <button type="button" id="clearLocalBlobsBtn" class="btn btn-danger">Vider cache PDF local</button>
           </div>
-          <div>
-            <label for="imageUrl">Lien de l'image de couverture (optionnel)</label>
-            <input type="url" id="imageUrl" placeholder="https://.../apercu.jpg" />
-          </div>
-          <div>
-            <label for="description">Description *</label>
-            <textarea id="description" required placeholder="Explique en 2 lignes ce que fait cet outil..."></textarea>
-          </div>
-          <div style="display:flex; gap:10px;">
-            <button type="submit" class="btn btn-primary" id="saveBtn">Publier</button>
-            <button type="button" class="btn btn-outline hidden" id="cancelEditBtn">Annuler</button>
-          </div>
-          <div id="adminMsg" class="toast"></div>
         </form>
       </div>
 
-      <h2 style="margin:24px 0 12px;">Mes projets publiés</h2>
-      <div class="grid" id="adminList"></div>
-    </div>
+      <div class="panel">
+        <h3 style="margin:0 0 10px;font-size:1rem;">Mes projets publiés</h3>
+        <div id="adminList"></div>
+      </div>
+
+      <section id="foldersSection" class="panel pd-folders-section">
+        <div class="pd-folders-head">
+          <div>
+            <h2 style="margin:0;font-size:1.1rem;">Mes dossiers & fenêtres de dépôt</h2>
+            <small style="color:var(--muted);">Créez des dossiers et ouvrez leur fenêtre pour déposer PDF, images, docs ou liens.</small>
+          </div>
+          <form id="pdCreateFolderForm" class="pd-folders-create">
+            <input id="pdNewFolderName" type="text" placeholder="Nom du dossier (ex. Concours 2027)" required />
+            <button type="submit" class="btn btn-primary">+ Dossier</button>
+          </form>
+        </div>
+        <div id="pdFoldersGrid" class="pd-folders-grid"></div>
+      </section>
+    </section>
   </main>
 
-  <footer>
-    <div class="container">
-      © <span id="year"></span> Pivot Digital — Conçu par Jules Gnoumou
+  <div id="pdFolderModal" class="pd-drop-modal" role="dialog" aria-modal="true" aria-labelledby="pdModalFolderTitle">
+    <div class="pd-drop-box">
+      <div class="pd-drop-hdr">
+        <strong id="pdModalFolderTitle" style="font-size:1rem;">Dossier</strong>
+        <button id="pdCloseFolderModal" type="button" class="btn btn-outline" style="padding:6px 10px;">Fermer</button>
+      </div>
+      <div class="pd-drop-body">
+        <div id="pdDropzone" class="pd-dropzone">
+          <div style="font-weight:700;margin-bottom:4px;">Glissez vos fichiers ici ou touchez pour choisir</div>
+          <div style="font-size:0.8rem;color:var(--muted);">Tous formats acceptés. Aperçu session pour fichiers ≤ 3 Mo ; lien Drive/URL conseillé pour les gros fichiers.</div>
+          <input id="pdMultiFileInput" type="file" multiple style="display:none;" />
+        </div>
+        <form id="pdAddLinkForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="pdLinkNameInput" type="text" placeholder="Nom du document (optionnel)" style="flex:1;min-width:150px;" />
+          <input id="pdLinkUrlInput" type="url" placeholder="Lien Google Drive / URL (https://...)" style="flex:2;min-width:200px;" required />
+          <button type="submit" class="btn btn-primary">Ajouter le lien</button>
+        </form>
+        <div id="pdFolderFilesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
     </div>
-  </footer>
+  </div>
 
+  <footer>Pivot Digital — Jules Gnoumou</footer>
   <script>
     const STORAGE_KEY = "pivot_digital_projets";
     const PDF_STORE_KEY = "pivot_digital_pdf_blobs";
+    const FOLDERS_KEY = "pivot_digital_folders_v1";
+    const MAX_SESSION_FILE_BYTES = 3 * 1024 * 1024;
+    const CATEGORIES = ["Tous", "Web App", "Outils EPS", "Éducation", "Documents / PDF"];
 
     const defaultProjects = [
-      {
-        id: "demo-1",
-        title: "Gestion Absences Lycée",
-        category: "Éducation",
-        status: "En ligne",
-        url: "",
-        docUrl: "",
-        imageUrl: "",
-        description: "Application temps réel pour gérer les classes (6ème, 4ème...), les emplois du temps et les seuils d'absences."
-      },
-      {
-        id: "demo-2",
-        title: "Bibliothèque Pédagogique EPS",
-        category: "Outils EPS",
-        status: "Bientôt",
-        url: "",
-        docUrl: "docs/fiche-eps.pdf",
-        imageUrl: "",
-        description: "Plateforme de distribution de fiches et supports didactiques EPS au format PDF."
-      },
-      {
-        id: "demo-3",
-        title: "Tontine Bobo",
-        category: "Web App",
-        status: "En ligne",
-        url: "",
-        docUrl: "",
-        imageUrl: "",
-        description: "Outil web léger de suivi des cotisations et tours de tontine pensé pour mobile."
-      }
+      { id: "absences-lycee", title: "Gestion Absences Lycée", category: "Éducation", status: "En ligne", url: "", docUrl: "", imageUrl: "", description: "Suivi des effectifs, seuils d'absences et convocations parents." },
+      { id: "biblio-eps", title: "Bibliothèque Pédagogique EPS", category: "Outils EPS", status: "En ligne", url: "", docUrl: "", imageUrl: "", description: "Fiches de séances, athlétisme, natation et sports collectifs." }
     ];
 
-    let allProjects = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultProjects;
     let activeCategory = "Tous";
-    let inAdmin = false;
+    let pendingLocalDocKey = "";
+    let allProjects = loadProjects();
+    let activeFolderId = null;
+    let readOnlyModal = false;
+    let folders = loadFolders();
+    const sessionBlobUrls = new Map();
 
     const publicView = document.getElementById("publicView");
     const adminView = document.getElementById("adminView");
-    const toggleAdminBtn = document.getElementById("toggleAdminBtn");
-    const logoBtn = document.getElementById("logoBtn");
+    const toggleViewBtn = document.getElementById("toggleViewBtn");
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilters = document.getElementById("categoryFilters");
     const grid = document.getElementById("projectsGrid");
     const adminList = document.getElementById("adminList");
-    const searchInput = document.getElementById("searchInput");
-    const filterBar = document.getElementById("filterBar");
     const projectForm = document.getElementById("projectForm");
-    const formTitle = document.getElementById("formTitle");
-    const saveBtn = document.getElementById("saveBtn");
-    const cancelEditBtn = document.getElementById("cancelEditBtn");
-    const adminMsg = document.getElementById("adminMsg");
     const docFileInput = document.getElementById("docFileInput");
-    const docUrlInput = document.getElementById("docUrl");
     const docFileStatus = document.getElementById("docFileStatus");
 
-    document.getElementById("year").textContent = new Date().getFullYear();
-    function saveLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(allProjects));
-    }
+    const foldersGrid = document.getElementById("pdFoldersGrid");
+    const publicFoldersGrid = document.getElementById("pdPublicFoldersGrid");
+    const createForm = document.getElementById("pdCreateFolderForm");
+    const newFolderInput = document.getElementById("pdNewFolderName");
+    const folderModal = document.getElementById("pdFolderModal");
+    const folderModalTitle = document.getElementById("pdModalFolderTitle");
+    const closeFolderModalBtn = document.getElementById("pdCloseFolderModal");
+    const dropzone = document.getElementById("pdDropzone");
+    const multiFileInput = document.getElementById("pdMultiFileInput");
+    const linkForm = document.getElementById("pdAddLinkForm");
+    const linkNameInput = document.getElementById("pdLinkNameInput");
+    const linkUrlInput = document.getElementById("pdLinkUrlInput");
+    const filesList = document.getElementById("pdFolderFilesList");
 
+    function escapeHtml(str = "") {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    function statusClass(status = "") {
+      if (status === "En ligne") return "online";
+      if (status === "Privé") return "private";
+      return "soon";
+    }
+    function normalizeDocUrl(raw = "") {
+      const val = String(raw || "").trim();
+      if (!val) return "";
+      if (/^(https?:\/\/|blob:|data:)/i.test(val)) return val;
+      return val.replace(/^\/+/, "");
+    }
+    function isGithubReleaseDownload(url = "") {
+      return /github\.com\/[^/]+\/[^/]+\/releases\/download\//i.test(url);
+    }
+    function extractDriveFileId(raw = "") {
+      const val = String(raw || "").trim();
+      if (!val) return "";
+      const fileMatch = val.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+      if (fileMatch && fileMatch[1]) return fileMatch[1];
+      const queryMatch = val.match(/[?&]id=([a-zA-Z0-9_-]+)/i);
+      if (queryMatch && queryMatch[1]) return queryMatch[1];
+      const shortMatch = val.match(/drive\.google\.com\/d\/([a-zA-Z0-9_-]+)/i);
+      if (shortMatch && shortMatch[1]) return shortMatch[1];
+      return "";
+    }
+    function formatSize(bytes) {
+      if (!bytes && bytes !== 0) return "Lien externe";
+      if (bytes < 1024) return bytes + " o";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " Ko";
+      return (bytes / (1024 * 1024)).toFixed(1) + " Mo";
+    }
+    function loadProjects() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return Array.isArray(parsed) && parsed.length ? parsed : [...defaultProjects];
+      } catch { return [...defaultProjects]; }
+    }
+    function saveLocal() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(allProjects)); }
+      catch { alert("Mémoire locale saturée : supprimez des fiches ou utilisez uniquement des liens externes."); }
+    }
     function loadPdfStore() {
       try { return JSON.parse(localStorage.getItem(PDF_STORE_KEY) || "{}"); }
       catch { return {}; }
     }
-
-    function savePdfToStore(docId, dataUrl, fileName) {
+    function savePdfToStore(fileName, dataUrl) {
       const store = loadPdfStore();
-      store[docId] = { dataUrl, fileName };
-      localStorage.setItem(PDF_STORE_KEY, JSON.stringify(store));
+      const key = "doc_" + Date.now();
+      store[key] = { fileName, dataUrl };
+      try { localStorage.setItem(PDF_STORE_KEY, JSON.stringify(store)); return "local-doc:" + key; }
+      catch { alert("Espace local insuffisant pour stocker ce fichier. Déposez-le sur Google Drive."); return ""; }
     }
-
-    function dataUrlToBlobUrl(dataUrl) {
-      const parts = dataUrl.split(",");
-      const mime = (parts[0].match(/:(.*?);/) || [])[1] || "application/pdf";
-      const binary = atob(parts[1]);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      return URL.createObjectURL(new Blob([bytes], { type: mime }));
+    function dataUrlToBlobUrl(dataUrl = "") {
+      try {
+        const [meta, b64] = dataUrl.split(",");
+        const mime = (meta.match(/data:([^;]+)/) || [])[1] || "application/pdf";
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return URL.createObjectURL(new Blob([bytes], { type: mime }));
+      } catch { return ""; }
     }
-
-    function escapeHtml(str = "") {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
+    function loadFolders() {
+      try { const raw = JSON.parse(localStorage.getItem(FOLDERS_KEY) || "[]"); return Array.isArray(raw) ? raw : []; }
+      catch { return []; }
     }
-
-    function statusClass(status) {
-      if (status === "En ligne") return "status-en-ligne";
-      if (status === "Bientôt") return "status-bientot";
-      return "status-prive";
+    function saveFolders() {
+      try { localStorage.setItem(FOLDERS_KEY, JSON.stringify(folders)); }
+      catch { alert("Quota local atteint : supprimez des entrées ou privilégiez les liens Drive."); }
     }
-
-    function normalizeDocUrl(raw = "") {
-      const val = String(raw || "").trim();
-      if (!val) return "";
-      if (/^https?:\/\//i.test(val)) return val;
-      return val.replace(/^\/+/, "");
-    }
-
     function resolveDocTarget(raw = "") {
       const val = String(raw || "").trim();
-      if (!val) return { src: "", downloadUrl: "", isPdf: false };
+      if (!val) return { src: "", downloadUrl: "", isPdf: false, canEmbed: false };
       if (val.startsWith("local-doc:")) {
-        const key = val.replace("local-doc:", "");
-        const item = loadPdfStore()[key];
-        if (!item) return { src: "", downloadUrl: "", isPdf: false };
+        const item = loadPdfStore()[val.replace("local-doc:", "")];
+        if (!item) return { src: "", downloadUrl: "", isPdf: false, canEmbed: false };
         const blobUrl = dataUrlToBlobUrl(item.dataUrl);
-        return {
-          src: blobUrl,
-          downloadUrl: blobUrl,
-          isPdf: /\.pdf$/i.test(item.fileName || "") || item.dataUrl.includes("application/pdf")
-        };
+        return { src: blobUrl, downloadUrl: blobUrl, isPdf: /\.pdf$/i.test(item.fileName || "") || item.dataUrl.includes("application/pdf"), canEmbed: true };
       }
-      const driveMatch = val.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
-      if (driveMatch) {
-        return {
-          src: `https://drive.google.com/file/d/${driveMatch[1]}/preview`,
-          downloadUrl: val,
-          isPdf: true
-        };
-      }
+      const driveId = extractDriveFileId(val);
+      if (driveId) return { src: `https://drive.google.com/file/d/${driveId}/preview`, downloadUrl: val, isPdf: true, canEmbed: true };
       const clean = normalizeDocUrl(val);
-      return { src: clean, downloadUrl: clean, isPdf: /\.pdf($|\?)/i.test(clean) };
+      return { src: clean, downloadUrl: clean, isPdf: /\.pdf($|\?)/i.test(clean), canEmbed: !isGithubReleaseDownload(clean) };
     }
-
-    docFileInput.addEventListener("change", () => {
-      const file = docFileInput.files && docFileInput.files[0];
-      if (!file) return;
-      const maxLocalBytes = 1.8 * 1024 * 1024;
-      if (file.size > maxLocalBytes) {
-        const suggested = `docs/${file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-")}`;
-        docUrlInput.value = suggested;
-        docFileStatus.textContent = `Fichier > 1,8 Mo : dépose-le dans "${suggested}" sur GitHub (chemin déjà rempli).`;
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const docId = "doc-" + Date.now();
-        try {
-          savePdfToStore(docId, reader.result, file.name);
-          docUrlInput.value = "local-doc:" + docId;
-          docFileStatus.textContent = `Enregistré localement : ${file.name} (prêt à publier).`;
-        } catch {
-          docFileStatus.textContent = "Mémoire locale pleine : mets le PDF dans docs/ sur GitHub et saisis son chemin.";
-        }
-      };
-      reader.readAsDataURL(file);
-    });
+  </script>
+  <script>
     function openPdfModal(rawUrl, title) {
       const target = resolveDocTarget(rawUrl);
-      if (!target.src) {
-        alert("Document introuvable. Vérifie le fichier ou le lien.");
-        return;
-      }
+      if (!target.src) return alert("Document introuvable. Vérifie le fichier ou le lien.");
+      if (!target.canEmbed) return alert("Téléchargement automatique bloqué : GitHub Releases ne permet pas la lecture intégrée sans téléchargement.");
+
       let modal = document.getElementById("pdfModal");
       if (!modal) {
         modal = document.createElement("div");
         modal.id = "pdfModal";
-        modal.style.cssText =
-          "position:fixed;inset:0;background:rgba(2,6,23,.9);z-index:99;display:flex;align-items:center;justify-content:center;padding:12px;";
-        modal.innerHTML = `
-          <div style="background:#131c31;border:1px solid #243354;border-radius:14px;width:100%;max-width:920px;height:86vh;display:flex;flex-direction:column;overflow:hidden;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #243354;">
-              <strong id="pdfModalTitle" style="font-size:0.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></strong>
-              <div style="display:flex;gap:8px;">
-                <a id="pdfExternalLink" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding:6px 10px;font-size:0.8rem;">Ouvrir</a>
-                <button id="pdfModalClose" class="btn btn-outline" type="button" style="padding:6px 10px;font-size:0.8rem;">Fermer</button>
-              </div>
-            </div>
-            <iframe id="pdfFrame" style="flex:1;width:100%;border:0;background:#0b1120;"></iframe>
-          </div>`;
+        modal.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,.92);z-index:99;display:flex;align-items:center;justify-content:center;padding:12px;";
+        modal.innerHTML = `<div style="background:#131c31;border:1px solid #243354;border-radius:14px;width:100%;max-width:920px;height:86vh;display:flex;flex-direction:column;overflow:hidden;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #243354;"><strong id="pdfModalTitle" style="font-size:0.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></strong><button id="pdfModalClose" class="btn btn-outline" type="button" style="padding:6px 12px;font-size:0.82rem;">Fermer</button></div><iframe id="pdfFrame" style="flex:1;width:100%;border:0;background:#0b1120;"></iframe></div>`;
         document.body.appendChild(modal);
         modal.querySelector("#pdfModalClose").addEventListener("click", () => modal.remove());
         modal.addEventListener("click", (e) => { if (e.target === modal) modal.remove(); });
       }
       modal.querySelector("#pdfModalTitle").textContent = title || "Document PDF";
-      modal.querySelector("#pdfExternalLink").href = target.downloadUrl || target.src;
       modal.querySelector("#pdfFrame").src = target.src;
+    }
+
+    function renderFilters() {
+      categoryFilters.innerHTML = CATEGORIES.map((cat) => `<button type="button" class="chip ${cat === activeCategory ? "active" : ""}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`).join("");
+      categoryFilters.querySelectorAll(".chip").forEach((btn) => {
+        btn.addEventListener("click", () => { activeCategory = btn.dataset.cat; renderFilters(); renderPublic(); });
+      });
     }
 
     function renderPublic() {
       const term = searchInput.value.trim().toLowerCase();
       const filtered = allProjects.filter((p) => {
         const matchCat = activeCategory === "Tous" || p.category === activeCategory;
-        const matchSearch =
-          !term ||
-          (p.title || "").toLowerCase().includes(term) ||
-          (p.description || "").toLowerCase().includes(term) ||
-          (p.category || "").toLowerCase().includes(term);
+        const matchSearch = !term || (p.title || "").toLowerCase().includes(term) || (p.description || "").toLowerCase().includes(term) || (p.category || "").toLowerCase().includes(term);
         return matchCat && matchSearch;
       });
-      if (filtered.length === 0) {
+      if (!filtered.length) {
         grid.innerHTML = `<div class="empty-state">Aucun projet ne correspond à votre recherche pour le moment.</div>`;
         return;
       }
       grid.innerHTML = filtered.map((p) => {
-        const cover = p.imageUrl
-          ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" class="card-cover" loading="lazy" />`
-          : `<div class="card-cover"></div>`;
+        const cover = p.imageUrl ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" class="card-cover" loading="lazy" />` : `<div class="card-cover"></div>`;
         const target = resolveDocTarget(p.docUrl);
         const cleanUrl = normalizeDocUrl(p.url);
+        const isRelease = isGithubReleaseDownload(target.downloadUrl || p.docUrl || "");
         const actions = [];
-        if (target.src && p.status !== "Privé") {
-          actions.push(`<button type="button" class="btn btn-primary pdf-open-btn" data-raw="${escapeHtml(p.docUrl)}" data-title="${escapeHtml(p.title)}" style="flex:1;">${target.isPdf ? "Lire le PDF" : "Voir le doc"}</button>`);
-          actions.push(`<a href="${escapeHtml(target.downloadUrl || target.src)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Ouvrir</a>`);
-        } else if (cleanUrl && p.status !== "Privé") {
-          actions.push(`<a href="${escapeHtml(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%;">Ouvrir le projet</a>`);
-        } else {
-          actions.push(`<span class="btn btn-outline" style="width:100%; opacity:0.7; cursor:default;">${escapeHtml(p.status || "Bientôt")}</span>`);
-        }
+        if (p.status === "Privé") actions.push(`<span class="btn btn-outline" style="width:100%;opacity:0.7;cursor:default;">Privé</span>`);
+        else if (isRelease) actions.push(`<button type="button" class="btn btn-outline release-info-btn" style="width:100%;">Lecture bloquée (Release)</button>`);
+        else if (target.src && target.canEmbed) actions.push(`<button type="button" class="btn btn-primary pdf-open-btn" data-raw="${escapeHtml(p.docUrl)}" data-title="${escapeHtml(p.title)}" style="width:100%;">${target.isPdf ? "Lire le PDF" : "Voir le doc"}</button>`);
+        else if (cleanUrl) actions.push(`<a href="${escapeHtml(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%;">Ouvrir le projet</a>`);
+        else actions.push(`<span class="btn btn-outline" style="width:100%;opacity:0.7;cursor:default;">${escapeHtml(p.status || "Bientôt")}</span>`);
         return `<article class="card">${cover}<div class="card-body"><div class="card-meta"><span class="tag">${escapeHtml(p.category || "Projet")}</span><span class="status ${statusClass(p.status)}">${escapeHtml(p.status || "En ligne")}</span></div><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(p.description)}</p><div class="card-actions">${actions.join("")}</div></div></article>`;
       }).join("");
-      grid.querySelectorAll(".pdf-open-btn").forEach((btn) => {
-        btn.addEventListener("click", () => openPdfModal(btn.dataset.raw, btn.dataset.title));
-      });
+      grid.querySelectorAll(".pdf-open-btn").forEach((btn) => btn.addEventListener("click", () => openPdfModal(btn.dataset.raw, btn.dataset.title)));
+      grid.querySelectorAll(".release-info-btn").forEach((btn) => btn.addEventListener("click", () => alert("Téléchargement automatique bloqué : utilisez un lien Google Drive (/preview) ou un extrait PDF de 5 pages.")));
     }
-
+  </script>
+  <script>
     function renderAdmin() {
-      if (allProjects.length === 0) {
-        adminList.innerHTML = `<div class="empty-state">Aucun projet publié pour le moment.</div>`;
-        return;
-      }
-      adminList.innerHTML = allProjects.map((p) => `<article class="card"><div class="card-body"><div class="card-meta"><span class="tag">${escapeHtml(p.category)}</span><span class="status ${statusClass(p.status)}">${escapeHtml(p.status)}</span></div><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(p.description)}</p><div class="card-actions"><button class="btn btn-outline edit-btn" data-id="${escapeHtml(p.id)}" style="flex:1;">Modifier</button><button class="btn btn-danger del-btn" data-id="${escapeHtml(p.id)}">Supprimer</button></div></div></article>`).join("");
-      adminList.querySelectorAll(".edit-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const item = allProjects.find((x) => x.id === btn.dataset.id);
-          if (!item) return;
-          document.getElementById("projectId").value = item.id;
-          document.getElementById("title").value = item.title || "";
-          document.getElementById("category").value = item.category || "Web App";
-          document.getElementById("status").value = item.status || "En ligne";
-          document.getElementById("url").value = item.url || "";
-          docUrlInput.value = item.docUrl || "";
-          document.getElementById("imageUrl").value = item.imageUrl || "";
-          document.getElementById("description").value = item.description || "";
-          docFileStatus.textContent = "";
-          formTitle.textContent = "Modifier le projet";
-          saveBtn.textContent = "Enregistrer";
-          cancelEditBtn.classList.remove("hidden");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-      });
-      adminList.querySelectorAll(".del-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (confirm("Supprimer définitivement ce projet ?")) {
-            allProjects = allProjects.filter((x) => x.id !== btn.dataset.id);
-            saveLocal(); renderAdmin(); renderPublic();
-          }
-        });
-      });
+      if (!allProjects.length) { adminList.innerHTML = `<p style="color:var(--muted);margin:0;">Aucun projet publié pour le moment.</p>`; return; }
+      adminList.innerHTML = allProjects.map((p) => `<div class="admin-item"><div><strong>${escapeHtml(p.title)}</strong><div style="font-size:0.8rem;color:var(--muted);">${escapeHtml(p.category)} • ${escapeHtml(p.status)}</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-outline edit-btn" data-id="${escapeHtml(p.id)}">Modifier</button><button type="button" class="btn btn-danger del-btn" data-id="${escapeHtml(p.id)}">Supprimer</button></div></div>`).join("");
+      adminList.querySelectorAll(".edit-btn").forEach((btn) => btn.addEventListener("click", () => {
+        const item = allProjects.find((x) => x.id === btn.dataset.id);
+        if (!item) return;
+        document.getElementById("editId").value = item.id;
+        document.getElementById("titleInput").value = item.title || "";
+        document.getElementById("categoryInput").value = item.category || "Web App";
+        document.getElementById("statusInput").value = item.status || "En ligne";
+        document.getElementById("urlInput").value = item.url || "";
+        document.getElementById("docUrlInput").value = item.docUrl || "";
+        document.getElementById("imageUrlInput").value = item.imageUrl || "";
+        document.getElementById("descriptionInput").value = item.description || "";
+        pendingLocalDocKey = "";
+        docFileStatus.textContent = item.docUrl ? `Source actuelle : ${item.docUrl}` : "Aucun fichier local sélectionné.";
+        document.getElementById("formTitle").textContent = "Modifier le projet";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }));
+      adminList.querySelectorAll(".del-btn").forEach((btn) => btn.addEventListener("click", () => {
+        allProjects = allProjects.filter((x) => x.id !== btn.dataset.id);
+        saveLocal(); renderPublic(); renderAdmin();
+      }));
     }
 
     function resetForm() {
       projectForm.reset();
-      document.getElementById("projectId").value = "";
-      docFileInput.value = "";
-      docFileStatus.textContent = "";
-      formTitle.textContent = "Ajouter un nouveau projet";
-      saveBtn.textContent = "Publier";
-      cancelEditBtn.classList.add("hidden");
+      document.getElementById("editId").value = "";
+      pendingLocalDocKey = "";
+      docFileStatus.textContent = "Aucun fichier local sélectionné.";
+      document.getElementById("formTitle").textContent = "Ajouter un projet ou document";
     }
 
-    function setView(admin) {
-      inAdmin = admin;
-      publicView.classList.toggle("hidden", admin);
-      adminView.classList.toggle("hidden", !admin);
-      toggleAdminBtn.textContent = admin ? "Voir le site" : "Espace Admin";
-      if (admin) renderAdmin(); else renderPublic();
+    function renderFolders() {
+      if (!foldersGrid) return;
+      if (!folders.length) foldersGrid.innerHTML = `<div class="empty-state">Aucun dossier créé. Ajoutez votre premier dossier ci-dessus.</div>`;
+      else {
+        foldersGrid.innerHTML = folders.map((f) => {
+          const count = Array.isArray(f.files) ? f.files.length : 0;
+          return `<div class="pd-folder-card ${f.id === activeFolderId ? "active" : ""}" data-folder-id="${escapeHtml(f.id)}"><div class="pd-folder-top"><span class="pd-folder-name">📁 ${escapeHtml(f.name)}</span><button type="button" class="btn btn-danger pd-del-folder" data-del-folder="${escapeHtml(f.id)}" style="padding:4px 8px;font-size:0.75rem;">✕</button></div><div class="pd-folder-meta">${count} élément${count > 1 ? "s" : ""} • Cliquer pour ouvrir</div></div>`;
+        }).join("");
+        foldersGrid.querySelectorAll(".pd-folder-card").forEach((card) => card.addEventListener("click", (e) => { if (!e.target.closest(".pd-del-folder")) openFolderModal(card.dataset.folderId); }));
+        foldersGrid.querySelectorAll(".pd-del-folder").forEach((btn) => btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.delFolder;
+          folders = folders.filter((f) => f.id !== id);
+          if (activeFolderId === id) { activeFolderId = null; folderModal.classList.remove("open"); }
+          saveFolders(); renderFolders();
+        }));
+      }
+      renderPublicFolders();
     }
 
-    toggleAdminBtn.addEventListener("click", () => setView(!inAdmin));
-    logoBtn.addEventListener("click", () => setView(false));
-    cancelEditBtn.addEventListener("click", resetForm);
-    filterBar.addEventListener("click", (e) => {
-      const btn = e.target.closest(".chip");
-      if (!btn) return;
-      filterBar.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
-      btn.classList.add("active");
-      activeCategory = btn.dataset.cat;
-      renderPublic();
+    function renderPublicFolders() {
+      if (!publicFoldersGrid) return;
+      if (!folders.length) { publicFoldersGrid.innerHTML = `<div class="empty-state">Aucun dossier public pour le moment.</div>`; return; }
+      publicFoldersGrid.innerHTML = folders.map((f) => {
+        const count = Array.isArray(f.files) ? f.files.length : 0;
+        return `<div class="pd-folder-card" data-pub-folder-id="${escapeHtml(f.id)}"><div class="pd-folder-top"><span class="pd-folder-name">📁 ${escapeHtml(f.name)}</span></div><div class="pd-folder-meta">${count} élément${count > 1 ? "s" : ""} • Ouvrir</div></div>`;
+      }).join("");
+      publicFoldersGrid.querySelectorAll("[data-pub-folder-id]").forEach((card) => card.addEventListener("click", () => {
+        readOnlyModal = true; dropzone.style.display = "none"; linkForm.style.display = "none";
+        openFolderModal(card.dataset.pubFolderId);
+      }));
+    }
+
+    function renderFolderFiles(folder) {
+      const list = Array.isArray(folder.files) ? folder.files : [];
+      if (!list.length) { filesList.innerHTML = `<div class="pd-file-sub" style="text-align:center;padding:12px;">Aucun fichier ni lien dans ce dossier.</div>`; return; }
+      filesList.innerHTML = list.map((item) => {
+        const hasSessionBlob = item.blobKey && sessionBlobUrls.has(item.blobKey);
+        const viewHref = hasSessionBlob ? sessionBlobUrls.get(item.blobKey) : (item.url || "");
+        const delBtn = readOnlyModal ? "" : `<button type="button" class="btn btn-danger pd-del-file" data-file-id="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:0.78rem;">Supprimer</button>`;
+        return `<div class="pd-file-row"><div><div class="pd-file-name">${escapeHtml(item.name)}</div><div class="pd-file-sub">${escapeHtml(item.mime || "Document")} • ${formatSize(item.size)}${item.blobKey && !hasSessionBlob ? " • Re-déposer pour aperçu session" : ""}</div></div><div style="display:flex;gap:6px;align-items:center;">${viewHref ? `<a href="${escapeHtml(viewHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding:5px 9px;font-size:0.78rem;">Ouvrir</a>` : ""}${delBtn}</div></div>`;
+      }).join("");
+      filesList.querySelectorAll(".pd-del-file").forEach((btn) => btn.addEventListener("click", () => {
+        folder.files = folder.files.filter((x) => x.id !== btn.dataset.fileId);
+        saveFolders(); renderFolderFiles(folder); renderFolders();
+      }));
+    }
+  </script>
+  <script>
+    function openFolderModal(folderId) {
+      const folder = folders.find((f) => f.id === folderId);
+      if (!folder) return;
+      activeFolderId = folder.id;
+      folderModalTitle.textContent = `📁 ${folder.name}`;
+      renderFolders(); renderFolderFiles(folder);
+      folderModal.classList.add("open");
+    }
+    function resetFolderModalMode() {
+      readOnlyModal = false;
+      dropzone.style.display = "";
+      linkForm.style.display = "";
+    }
+    function addFilesToActiveFolder(fileList) {
+      const folder = folders.find((f) => f.id === activeFolderId);
+      if (!folder || !fileList || !fileList.length) return;
+      folder.files = Array.isArray(folder.files) ? folder.files : [];
+      Array.from(fileList).forEach((file) => {
+        const id = "file_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+        let blobKey = "";
+        if (file.size <= MAX_SESSION_FILE_BYTES) { blobKey = id; sessionBlobUrls.set(blobKey, URL.createObjectURL(file)); }
+        else alert(`"${file.name}" dépasse 3 Mo : enregistré comme repère de dossier (ajoutez un lien Drive pour l'ouvrir en ligne).`);
+        folder.files.unshift({ id, name: file.name, size: file.size, mime: file.type || "fichier", blobKey, url: "" });
+      });
+      saveFolders(); renderFolderFiles(folder); renderFolders();
+    }
+
+    docFileInput.addEventListener("change", () => {
+      const file = docFileInput.files && docFileInput.files[0];
+      if (!file) return;
+      if (file.size > 3 * 1024 * 1024) { docFileInput.value = ""; docFileStatus.textContent = "Fichier trop lourd pour le cache local (> 3 Mo). Utilise Google Drive."; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const key = savePdfToStore(file.name, String(reader.result || ""));
+        if (key) { pendingLocalDocKey = key; document.getElementById("docUrlInput").value = key; docFileStatus.textContent = `Prêt en cache local : ${file.name}`; }
+      };
+      reader.readAsDataURL(file);
     });
-    searchInput.addEventListener("input", renderPublic);
+
     projectForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const id = document.getElementById("projectId").value;
-      const payload = {
-        id: id || "proj-" + Date.now(),
-        title: document.getElementById("title").value.trim(),
-        category: document.getElementById("category").value,
-        status: document.getElementById("status").value,
-        url: document.getElementById("url").value.trim(),
-        docUrl: docUrlInput.value.trim(),
-        imageUrl: document.getElementById("imageUrl").value.trim(),
-        description: document.getElementById("description").value.trim()
+      const editId = document.getElementById("editId").value.trim();
+      const record = {
+        id: editId || "proj-" + Date.now(),
+        title: document.getElementById("titleInput").value.trim(),
+        category: document.getElementById("categoryInput").value,
+        status: document.getElementById("statusInput").value,
+        url: document.getElementById("urlInput").value.trim(),
+        docUrl: pendingLocalDocKey || document.getElementById("docUrlInput").value.trim(),
+        imageUrl: document.getElementById("imageUrlInput").value.trim(),
+        description: document.getElementById("descriptionInput").value.trim()
       };
-      if (id) {
-        allProjects = allProjects.map((p) => (p.id === id ? payload : p));
-        adminMsg.textContent = "Projet mis à jour avec succès.";
-      } else {
-        allProjects.unshift(payload);
-        adminMsg.textContent = "Projet publié avec succès sur Pivot Digital.";
-      }
-      saveLocal(); resetForm(); renderAdmin(); renderPublic();
+      allProjects = editId ? allProjects.map((p) => (p.id === editId ? record : p)) : [record, ...allProjects];
+      saveLocal(); resetForm(); renderPublic(); renderAdmin();
     });
 
-    renderPublic();
+    document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
+    document.getElementById("clearLocalBlobsBtn").addEventListener("click", () => { localStorage.removeItem(PDF_STORE_KEY); pendingLocalDocKey = ""; docFileStatus.textContent = "Cache PDF local vidé."; });
+
+    createForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = newFolderInput.value.trim();
+      if (!name) return;
+      folders.unshift({ id: "dir_" + Date.now(), name, files: [] });
+      newFolderInput.value = ""; saveFolders(); renderFolders();
+    });
+
+    dropzone.addEventListener("click", () => { if (!readOnlyModal) multiFileInput.click(); });
+    multiFileInput.addEventListener("change", () => { addFilesToActiveFolder(multiFileInput.files); multiFileInput.value = ""; });
+    ["dragenter", "dragover"].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); if (!readOnlyModal) dropzone.classList.add("dragover"); }));
+    ["dragleave", "drop"].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); }));
+    dropzone.addEventListener("drop", (e) => { if (!readOnlyModal) addFilesToActiveFolder(e.dataTransfer && e.dataTransfer.files); });
+
+    linkForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const folder = folders.find((f) => f.id === activeFolderId);
+      const url = linkUrlInput.value.trim();
+      if (!folder || !url) return;
+      folder.files = Array.isArray(folder.files) ? folder.files : [];
+      folder.files.unshift({ id: "lnk_" + Date.now(), name: linkNameInput.value.trim() || url, size: null, mime: "Lien externe", blobKey: "", url });
+      linkNameInput.value = ""; linkUrlInput.value = ""; saveFolders(); renderFolderFiles(folder); renderFolders();
+    });
+
+    closeFolderModalBtn.addEventListener("click", () => { folderModal.classList.remove("open"); resetFolderModalMode(); });
+    folderModal.addEventListener("click", (e) => { if (e.target === folderModal) { folderModal.classList.remove("open"); resetFolderModalMode(); } });
+
+    toggleViewBtn.addEventListener("click", () => {
+      const isAdmin = adminView.style.display !== "none";
+      adminView.style.display = isAdmin ? "none" : "block";
+      publicView.style.display = isAdmin ? "block" : "none";
+      toggleViewBtn.textContent = isAdmin ? "Espace Admin" : "Voir le site";
+      resetFolderModalMode();
+      if (!isAdmin) renderAdmin();
+      renderFolders();
+    });
+
+    searchInput.addEventListener("input", renderPublic);
+    renderFilters(); renderPublic(); renderAdmin(); renderFolders();
   </script>
 </body>
 </html>
